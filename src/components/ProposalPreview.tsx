@@ -11,11 +11,15 @@ const ASSETS = {
 };
 
 const ProposalPreview: React.FC<Props> = ({ data, onDone }) => {
-  const downloadPDF = () => {
-    const { content } = data;
-    if (!content) return;
+  // Top-level safety check
+  if (!data || !data.content) {
+    return null;
+  }
 
-    const orgName = data.organization;
+  const { content } = data;
+
+  const downloadPDF = () => {
+    const orgName = data.organization || "Client";
     const dateStr = new Date(data.createdAt).toISOString().split('T')[0];
     const fileName = `WeXR_Proposal_${orgName.replace(/\s+/g, '_')}_${dateStr}`;
 
@@ -260,21 +264,21 @@ const ProposalPreview: React.FC<Props> = ({ data, onDone }) => {
           <section>
             <div class="section-label">4. Key Deliverables</div>
             <ul>
-              ${content.keyDeliverables.map(d => `<li>${d}</li>`).join('')}
+              ${(content.keyDeliverables || []).map(d => `<li>${d}</li>`).join('')}
             </ul>
           </section>
 
           <section>
             <div class="section-label">5. Why Choose WeXR</div>
             <ul>
-              ${content.whyWeXR.map(r => `<li>${r}</li>`).join('')}
+              ${(content.whyWeXR || []).map(r => `<li>${r}</li>`).join('')}
             </ul>
           </section>
 
           <section>
             <div class="section-label">6. Implementation Plan</div>
             <div class="roadmap">
-              ${content.implementationPhases.map(p => `
+              ${(content.implementationPhases || []).map(p => `
                 <div class="phase-card">
                   <div class="phase-name">${p.phase}</div>
                   <div class="phase-title">${p.title}</div>
@@ -295,7 +299,7 @@ const ProposalPreview: React.FC<Props> = ({ data, onDone }) => {
                 </tr>
               </thead>
               <tbody>
-                ${content.pricingItems.map(item => `
+                ${(content.pricingItems || []).map(item => `
                   <tr>
                     <td><strong>${item.item}</strong></td>
                     <td>${item.description}</td>
@@ -309,7 +313,7 @@ const ProposalPreview: React.FC<Props> = ({ data, onDone }) => {
           <section>
             <div class="section-label">8. Next Steps</div>
             <ul>
-              ${content.nextSteps.map(s => `<li>${s}</li>`).join('')}
+              ${(content.nextSteps || []).map(s => `<li>${s}</li>`).join('')}
             </ul>
           </section>
 
@@ -345,8 +349,6 @@ const ProposalPreview: React.FC<Props> = ({ data, onDone }) => {
     printWindow.document.close();
   };
 
-  const { content } = data;
-  if (!content) return null;
 
   return (
     <div className="animate-up flex flex-col w-full h-full relative">
@@ -452,7 +454,7 @@ const ProposalPreview: React.FC<Props> = ({ data, onDone }) => {
                    Key Deliverables
                  </h3>
                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {content.keyDeliverables.map((item, i) => (
+                    {(content.keyDeliverables || []).map((item, i) => (
                       <div key={i} className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg">
                         <CheckCircle2 size={16} className="text-indigo-600 flex-shrink-0" />
                         <span className="text-xs sm:text-sm font-medium text-slate-700">{item}</span>
@@ -466,7 +468,7 @@ const ProposalPreview: React.FC<Props> = ({ data, onDone }) => {
                    Implementation Roadmap
                  </h3>
                  <div className="space-y-6">
-                    {content.implementationPhases.map((phase, i) => (
+                    {(content.implementationPhases || []).map((phase, i) => (
                       <div key={i} className="border-l-2 border-indigo-100 pl-6 relative">
                         <div className="absolute -left-[5px] top-0 w-2 h-2 bg-indigo-600 rounded-full"></div>
                         <p className="text-[10px] font-bold text-indigo-600 uppercase mb-1">{phase.phase}</p>
@@ -490,7 +492,7 @@ const ProposalPreview: React.FC<Props> = ({ data, onDone }) => {
                        </tr>
                      </thead>
                      <tbody>
-                       {content.pricingItems.map((item, i) => (
+                       {(content.pricingItems || []).map((item, i) => (
                          <tr key={i} className="border-t border-slate-100">
                            <td className="p-4 text-xs sm:text-sm font-bold text-slate-900">{item.item}</td>
                            <td className="p-4 text-xs sm:text-sm text-slate-600">{item.description}</td>
@@ -506,7 +508,7 @@ const ProposalPreview: React.FC<Props> = ({ data, onDone }) => {
                    Why WeXR?
                  </h3>
                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {content.whyWeXR.map((reason, i) => (
+                    {(content.whyWeXR || []).map((reason, i) => (
                       <div key={i} className="flex gap-3">
                         <Plus size={14} className="text-indigo-400 mt-1 flex-shrink-0" />
                         <p className="text-xs sm:text-sm text-slate-700">{reason}</p>
@@ -520,7 +522,7 @@ const ProposalPreview: React.FC<Props> = ({ data, onDone }) => {
                    Next Steps
                  </h3>
                  <ul className="space-y-3">
-                    {content.nextSteps.map((step, i) => (
+                    {(content.nextSteps || []).map((step, i) => (
                       <li key={i} className="flex gap-3 text-xs sm:text-sm text-slate-700">
                         <span className="font-bold text-indigo-600">{i + 1}.</span>
                         {step}
