@@ -22,7 +22,7 @@ const ProposalForm: React.FC<Props> = ({ onGenerate, onStartGenerating }) => {
     onStartGenerating();
     
     try {
-      const response = await fetch('http://localhost:8000/api/generate', {
+      const response = await fetch('/api/generate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
