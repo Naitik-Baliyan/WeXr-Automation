@@ -31,7 +31,17 @@ const ProposalForm: React.FC<Props> = ({ onGenerate, onStartGenerating, onError 
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          client_name: formData.clientName,
+          org_name: formData.organization,
+          service: formData.service,
+          project_goal: formData.goals,
+          timeline: formData.timeline,
+          client_type: formData.clientType,
+          industry: formData.industry || 'General Tech',
+          audience: formData.audience || 'Stakeholders',
+          notes: formData.notes || 'N/A'
+        }),
       });
 
       if (!response.ok) {

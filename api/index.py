@@ -27,12 +27,12 @@ app.add_middleware(
 )
 
 class ProposalRequest(BaseModel):
-    clientName: str
-    organization: str
+    client_name: str
+    org_name: str
     service: str
-    goals: str
+    project_goal: str
     timeline: str
-    clientType: str
+    client_type: str
     industry: str = "General Tech"
     audience: str = "Stakeholders"
     notes: str = "N/A"
@@ -41,13 +41,15 @@ class ProposalRequest(BaseModel):
 async def generate_proposal(req: ProposalRequest):
     if not client:
         return {
-            "executiveSummary": f"Strategic partnership for {req.organization}.",
-            "problemStatement": f"Addressing critical gaps in {req.goals}.",
-            "proposedSolution": f"Deploying custom {req.service} within {req.timeline}.",
-            "keyDeliverables": ["Deliverable 1", "Deliverable 2"],
-            "whyWeXR": "Market leaders in immersive technology.",
-            "implementationPlan": [{"phase": "P1", "details": "Discovery"}],
-            "nextSteps": "Formal review.",
+            "proposalTitle": f"Digital Transformation for {req.org_name}",
+            "executiveSummary": f"Strategic partnership for {req.org_name}.",
+            "problemStatement": f"Addressing critical gaps in {req.project_goal}.",
+            "proposedSolution": f"Innovative {req.service} tailored for {req.org_name}.",
+            "keyDeliverables": ["Strategic Consulting", "Implementation Plan"],
+            "whyWeXR": ["Expertise", "Proven Results"],
+            "implementationPhases": [{"phase": "Phase 1", "title": "Setup", "description": "Initial workshop"}],
+            "pricingItems": [{"item": "Professional Services", "description": "Consulting and development"}],
+            "nextSteps": ["Formal review."],
             "closingStatement": "Forward together."
         }
 
@@ -56,36 +58,36 @@ async def generate_proposal(req: ProposalRequest):
         an AR/VR/AI immersive tech startup from India recognized by Startup India and MEITY Startup Hub.
 
         STRICT RULES — follow every single one:
-        1. Mention {req.organization} by name in EVERY section
+        1. Mention {req.org_name} by name in EVERY section
         2. Reference specific {req.industry} pain points — not generic ones
         3. Every deliverable must be specific to {req.audience} and {req.service}
         4. Implementation phases must match {req.timeline}
-        5. DO NOT write content that could apply to any other client — it must feel written ONLY for {req.organization}
+        5. DO NOT write content that could apply to any other client — it must feel written ONLY for {req.org_name}
         6. DO NOT use the user's raw input as proposal content — rewrite it professionally
-        7. Closing must address {req.clientName} directly
+        7. Closing must address {req.client_name} directly
         
-        IMPORTANT: The project_goal field ({req.goals}) is the client's raw internal note — DO NOT copy it into the proposal. 
+        IMPORTANT: The project_goal field ({req.project_goal}) is the client's raw internal note — DO NOT copy it into the proposal. 
         Rewrite it professionally in your own words based on the context.
 
         CLIENT:
-        - Name: {req.clientName}
-        - Organization: {req.organization}
-        - Type: {req.clientType}
+        - Name: {req.client_name}
+        - Organization: {req.org_name}
+        - Type: {req.client_type}
         - Industry: {req.industry}
         - Service: {req.service}
-        - Their Goal: {req.goals}
+        - Their Goal: {req.project_goal}
         - Audience: {req.audience}
         - Timeline: {req.timeline}
         - Notes: {req.notes}
 
         Return ONLY raw JSON, no markdown, no backticks:
         {{
-          "proposalTitle": "specific title with {req.organization}",
-          "executiveSummary": "3 paragraphs — para1: {req.organization}'s specific challenge, para2: WeXR's tailored solution, para3: expected outcomes for {req.audience}",
-          "problemStatement": "2 paragraphs specific to {req.industry} and {req.organization}'s real challenge",
-          "proposedSolution": "3 paragraphs — exactly how WeXR will solve {req.organization}'s problem using {req.service}",
+          "proposalTitle": "specific title with {req.org_name}",
+          "executiveSummary": "3 paragraphs — para1: {req.org_name}'s specific challenge, para2: WeXR's tailored solution, para3: expected outcomes for {req.audience}",
+          "problemStatement": "2 paragraphs specific to {req.industry} and {req.org_name}'s real challenge",
+          "proposedSolution": "3 paragraphs — exactly how WeXR will solve {req.org_name}'s problem using {req.service}",
           "keyDeliverables": [
-            "specific item 1 for {req.organization} and {req.audience}",
+            "specific item 1 for {req.org_name} and {req.audience}",
             "item 2",
             "item 3",
             "item 4",
@@ -98,9 +100,9 @@ async def generate_proposal(req: ProposalRequest):
             "reason 4"
           ],
           "implementationPhases": [
-            {{"phase": "Phase 1", "title": "Discovery", "description": "specific to {req.organization}"}},
-            {{"phase": "Phase 2", "title": "Development", "description": "specific to {req.organization}"}},
-            {{"phase": "Phase 3", "title": "Deployment", "description": "specific to {req.organization}"}}
+            {{"phase": "Phase 1", "title": "Discovery", "description": "specific to {req.org_name}"}},
+            {{"phase": "Phase 2", "title": "Development", "description": "specific to {req.org_name}"}},
+            {{"phase": "Phase 3", "title": "Deployment", "description": "specific to {req.org_name}"}}
           ],
           "pricingItems": [
             {{"item": "Component 1", "description": "specific to {req.service}"}},
@@ -109,11 +111,11 @@ async def generate_proposal(req: ProposalRequest):
             {{"item": "Component 4", "description": "specific to {req.service}"}}
           ],
           "nextSteps": [
-            "Action item 1 mentioning {req.organization} and {req.clientName}",
+            "Action item 1 mentioning {req.org_name} and {req.client_name}",
             "Action item 2",
             "Action item 3"
           ],
-          "closingStatement": "Warm closing addressing {req.clientName} and {req.organization} directly"
+          "closingStatement": "Warm closing addressing {req.client_name} and {req.org_name} directly"
         }}"""
 
         # Call Gemini with increased token limit to prevent truncation
