@@ -9,27 +9,6 @@ def generate_wexr_proposal(output_filename, client_data, logo_path):
     width, height = A4
     c = canvas.Canvas(output_filename, pagesize=A4)
 
-    # Professional Watermark Layer
-    def draw_watermark(canv):
-        canv.saveState()
-        canv.setFillAlpha(0.05)
-        
-        # Medium size (40% of page width)
-        logo_size = 100 * mm
-        
-        # Exact Center Positioning
-        x = (width - logo_size) / 2
-        y = (height - logo_size) / 2
-        
-        try:
-            canv.drawImage(logo_path, x, y, width=logo_size, height=logo_size, mask='auto', preserveAspectRatio=True)
-        except:
-            pass
-        canv.restoreState()
-
-    # Draw on the background layer
-    draw_watermark(c)
-
     # --- Document Content ---
     # Top-Left Minimalist Logo
     header_logo_size = 30 * mm

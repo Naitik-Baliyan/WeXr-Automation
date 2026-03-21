@@ -86,13 +86,9 @@ const App: React.FC = () => {
         )}
 
         {view === 'preview' && currentProposal && (
-          <div className="output-container">
-            <div className="scroll-container">
-               <ProposalPreview data={currentProposal} />
-            </div>
-            <button className="btn-secondary" onClick={resetForm}>
-              Create Another Proposal
-            </button>
+          <div className="output-container relative h-full flex flex-col">
+            {/* Main Proposal Display */}
+            <ProposalPreview data={currentProposal} onDone={resetForm} />
           </div>
         )}
 
