@@ -48,7 +48,7 @@ const TONE_PROFILES: Record<string, { valueAdd: string, focus: string }> = {
 };
 
 export const generateProposalContent = (data: Partial<ProposalData>): ProposalContent => {
-  const { clientName, organization, service, goals, timeline, clientType } = data;
+  const { organization, service, goals, timeline, clientType } = data;
   
   const serviceProfile = SERVICE_PROFILES[service || ''] || SERVICE_PROFILES['AR/VR Development'];
   const toneProfile = TONE_PROFILES[clientType || 'Other'];
@@ -56,6 +56,8 @@ export const generateProposalContent = (data: Partial<ProposalData>): ProposalCo
   const finalGoals = goals || "achieve a new level of immersive digital interaction";
 
   return {
+    proposalTitle: `Strategic ${service} Infrastructure for ${organization}`,
+
     executiveSummary: `This proposal outlines a strategic partnership between WeXR Immersive Technology Pvt. Ltd. and ${organization} to deploy an elite ${service} solution. We recognize that ${organization} is prioritizing ${toneProfile.valueAdd}, and this engagement is engineered to deliver exactly that. Our approach seamlessly merges spatial computing with ${toneProfile.focus}.`,
     
     problemStatement: `${organization} is currently constrained by the need to ${finalGoals}. Traditional methods lack the depth required for modern standards. This project will solve the 'Engagement Gap' through sophisticated ${service} workflows, optimized for a target window of ${timeline || 'the upcoming quarter'}.`,
@@ -68,16 +70,31 @@ export const generateProposalContent = (data: Partial<ProposalData>): ProposalCo
       "Core Deployment & Deployment Support"
     ],
     
-    whyWeXR: "WeXR is not just a dev shop; we are a vision-first tech partner from India's AR/VR frontier. We combine scientific precision (AI) with aesthetic excellence (Immersive Design) to create outcomes that are as beautiful as they are functional.",
-    
-    implementationPlan: [
-      { phase: "Ph 1: Strategic Discovery", details: "On-site/Remote workshop to define the atomic units of success." },
-      { phase: "Ph 2: Rapid Prototyping", details: "Iterative build cycle focusing on core mechanics and visual style." },
-      { phase: "Ph 3: High-Fidelity Build", details: "Full integration of AI, multiplayer, and custom 3D assets." },
-      { phase: "Ph 4: Optimization & QA", details: "Rigorous stress-testing across all target hardware devices." }
+    whyWeXR: [
+      "WeXR is a vision-first tech partner from India's AR/VR frontier.",
+      "We combine scientific precision (AI) with aesthetic excellence.",
+      "Recognized by Startup India and MEITY Startup Hub for innovation.",
+      "Dedicated post-deployment support and technical guidance."
     ],
     
-    nextSteps: `We are ready to move from vision to reality. Next, we suggest a technical deep-dive with the ${organization} lead team to finalize the roadmap for the ${timeline} engagement.`,
+    implementationPhases: [
+      { phase: "Phase 1", title: "Strategic Discovery", description: "On-site/Remote workshop to define the atomic units of success." },
+      { phase: "Phase 2", title: "Rapid Prototyping", description: "Iterative build cycle focusing on core mechanics and visual style." },
+      { phase: "Phase 3", title: "Optimization & Quality Assurance", description: "Rigorous stress-testing across all target hardware devices." }
+    ],
+
+    pricingItems: [
+      { item: `${service} Core Module`, description: `Complete development of the primary ${service} capabilities.` },
+      { item: "Custom Asset Library", description: "High-fidelity 3D assets tailored to organization's brand." },
+      { item: "Platform Integration", description: "Seamless deployment across target devices and systems." },
+      { item: "Post-Deployment Support", description: "3 months of prioritized technical maintenance." }
+    ],
+    
+    nextSteps: [
+      `Schedule a technical deep-dive with the ${organization} lead team.`,
+      "Review and finalize the detailed project roadmap.",
+      "Initiate the Phase 1 Discovery workshop."
+    ],
     
     closingStatement: `At WeXR, we don't just build software; we build the future. We look forward to realizing the future of ${organization} together.`
   };

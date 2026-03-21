@@ -13,19 +13,28 @@ const ASSETS = {
 const App: React.FC = () => {
   const [view, setView] = useState<'generate' | 'loading' | 'preview' | 'history'>('generate');
   const [currentProposal, setCurrentProposal] = useState<ProposalData | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleGenerateStart = () => {
+    setErrorMessage(null);
     setView('loading');
   };
 
   const handleGenerateComplete = (data: ProposalData) => {
     saveProposal(data);
     setCurrentProposal(data);
+    setErrorMessage(null);
     setView('preview');
+  };
+
+  const handleError = (message: string) => {
+    setErrorMessage(message);
+    setView('generate');
   };
 
   const resetForm = () => {
     setCurrentProposal(null);
+    setErrorMessage(null);
     setView('generate');
   };
 
@@ -55,7 +64,7 @@ const App: React.FC = () => {
           <button 
             className={`btn-secondary ${view === 'generate' ? 'bg-slate-100' : ''}`}
             style={{ width: 'auto', padding: '0.5rem 1rem' }}
-            onClick={() => setView('generate')}
+            onClick={() => { setErrorMessage(null); setView('generate'); }}
           >
             <Plus size={16} /> New Proposal
           </button>
@@ -70,10 +79,47 @@ const App: React.FC = () => {
       </header>
 
       <main className="premium-card">
+        {/* Error Banner */}
+        {errorMessage && view === 'generate' && (
+          <div 
+            className="animate-up"
+            style={{
+              background: 'linear-gradient(135deg, #fef2f2, #fee2e2)',
+              border: '1px solid #fca5a5',
+              borderRadius: '12px',
+              padding: '16px 20px',
+              marginBottom: '24px',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '12px',
+            }}
+          >
+            <span style={{ color: '#dc2626', fontSize: '20px', lineHeight: '1' }}>⚠</span>
+            <div style={{ flex: 1 }}>
+              <p style={{ color: '#991b1b', fontWeight: 700, fontSize: '0.9rem', margin: '0 0 4px 0' }}>
+                Generation Failed
+              </p>
+              <p style={{ color: '#b91c1c', fontSize: '0.85rem', margin: 0, lineHeight: 1.5 }}>
+                {errorMessage}
+              </p>
+            </div>
+            <button 
+              onClick={() => setErrorMessage(null)}
+              style={{ 
+                background: 'none', border: 'none', color: '#dc2626', 
+                cursor: 'pointer', fontSize: '18px', padding: '0', lineHeight: '1' 
+              }}
+            >
+              ×
+            </button>
+          </div>
+        )}
+
         {view === 'generate' && (
           <ProposalForm 
             onGenerate={handleGenerateComplete} 
             onStartGenerating={handleGenerateStart}
+            onError={handleError}
           />
         )}
 

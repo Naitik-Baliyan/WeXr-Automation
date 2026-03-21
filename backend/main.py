@@ -5,9 +5,10 @@ from google import genai
 import os
 import json
 from dotenv import load_dotenv
+from pathlib import Path
 
-# Load environment variables
-load_dotenv()
+# Load environment variables from the .env next to this file
+load_dotenv(Path(__file__).parent / ".env")
 
 # Configure new Gemini SDK
 GENAI_API_KEY = os.getenv("GEMINI_API_KEY")
@@ -33,6 +34,9 @@ class ProposalRequest(BaseModel):
     goals: str
     timeline: str
     clientType: str
+    industry: str = "General Tech"
+    audience: str = "Stakeholders"
+    notes: str = "N/A"
 
 @app.post("/api/generate")
 async def generate_proposal(req: ProposalRequest):
@@ -50,45 +54,125 @@ async def generate_proposal(req: ProposalRequest):
         }
 
     try:
-        prompt = f"""
-        You are a highly professional Business Strategy Consultant at WeXR Immersive Technology Pvt. Ltd.
-        Generate a detailed project proposal for:
-        - Client Name: {req.clientName}
+        prompt = f"""You are a senior business proposal writer for WeXR Immersive Pvt. Ltd., 
+        an AR/VR/AI immersive tech startup from India recognized by Startup India and MEITY Startup Hub.
+
+        STRICT RULES — follow every single one:
+        1. Mention {req.organization} by name in EVERY section
+        2. Reference specific {req.industry} pain points — not generic ones
+        3. Every deliverable must be specific to {req.audience} and {req.service}
+        4. Implementation phases must match {req.timeline}
+        5. DO NOT write content that could apply to any other client — it must feel written ONLY for {req.organization}
+        6. DO NOT use the user's raw input as proposal content — rewrite it professionally
+        7. Closing must address {req.clientName} directly
+        
+        IMPORTANT: The project_goal field ({req.goals}) is the client's raw internal note — DO NOT copy it into the proposal. 
+        Rewrite it professionally in your own words based on the context.
+
+        CLIENT:
+        - Name: {req.clientName}
         - Organization: {req.organization}
+        - Type: {req.clientType}
+        - Industry: {req.industry}
         - Service: {req.service}
-        - Goals: {req.goals}
+        - Their Goal: {req.goals}
+        - Audience: {req.audience}
         - Timeline: {req.timeline}
-        - Industry/Client Type: {req.clientType}
+        - Notes: {req.notes}
 
-        Return the response as a valid JSON object with the following fields:
-        "executiveSummary": (professional summary)
-        "problemStatement": (the challenge the organization is facing)
-        "proposedSolution": (how WeXR's immersive tech solves it)
-        "keyDeliverables": (array of 4-5 specific tech deliverables)
-        "whyWeXR": (unique selling points including AI & Immersive capabilities)
-        "implementationPlan": (array of objects with "phase" and "details")
-        "nextSteps": (call to action)
-        "closingStatement": (inspirational closing)
+        Return ONLY raw JSON, no markdown, no backticks:
+        {{
+          "proposalTitle": "specific title with {req.organization}",
+          "executiveSummary": "3 paragraphs — para1: {req.organization}'s specific challenge, para2: WeXR's tailored solution, para3: expected outcomes for {req.audience}",
+          "problemStatement": "2 paragraphs specific to {req.industry} and {req.organization}'s real challenge",
+          "proposedSolution": "3 paragraphs — exactly how WeXR will solve {req.organization}'s problem using {req.service}",
+          "keyDeliverables": [
+            "specific item 1 for {req.organization} and {req.audience}",
+            "item 2",
+            "item 3",
+            "item 4",
+            "item 5"
+          ],
+          "whyWeXR": [
+            "reason 1 specific to {req.industry}",
+            "reason 2 specific to {req.service}",
+            "reason 3",
+            "reason 4"
+          ],
+          "implementationPhases": [
+            {{"phase": "Phase 1", "title": "Discovery", "description": "specific to {req.organization}"}},
+            {{"phase": "Phase 2", "title": "Development", "description": "specific to {req.organization}"}},
+            {{"phase": "Phase 3", "title": "Deployment", "description": "specific to {req.organization}"}}
+          ],
+          "pricingItems": [
+            {{"item": "Component 1", "description": "specific to {req.service}"}},
+            {{"item": "Component 2", "description": "specific to {req.service}"}},
+            {{"item": "Component 3", "description": "specific to {req.service}"}},
+            {{"item": "Component 4", "description": "specific to {req.service}"}}
+          ],
+          "nextSteps": [
+            "Action item 1 mentioning {req.organization} and {req.clientName}",
+            "Action item 2",
+            "Action item 3"
+          ],
+          "closingStatement": "Warm closing addressing {req.clientName} and {req.organization} directly"
+        }}"""
 
-        Strictly return ONLY JSON.
-        """
-
-        response = client.models.generate_content(
-            model="gemini-2.0-flash",
-            contents=prompt
-        )
+        # Call Gemini with increased token limit to prevent truncation
+        try:
+            response = client.models.generate_content(
+                model="gemini-2.0-flash",
+                contents=prompt,
+                config={
+                    "max_output_tokens": 4096,
+                    "temperature": 0.7,
+                }
+            )
+        except Exception as api_err:
+            print(f"Gemini API Error: {str(api_err)}")
+            raise HTTPException(
+                status_code=500, 
+                detail=f"Gemini API call failed: {str(api_err)}"
+            )
         
         raw_text = response.text
         print(f"AI Raw Response: {raw_text}")
         
+        # Strip markdown fences
         clean_json = raw_text.replace("```json", "").replace("```", "").strip()
+        
+        # Check for empty response
+        if not clean_json:
+            raise HTTPException(
+                status_code=500, 
+                detail="Gemini returned an empty response. Please try again."
+            )
+        
+        # Extract JSON object
         if "{" in clean_json and "}" in clean_json:
             start_idx = clean_json.find("{")
             end_idx = clean_json.rfind("}") + 1
             clean_json = clean_json[start_idx:end_idx]
+        
+        # Check if JSON is complete (ends with closing brace)
+        if not clean_json.rstrip().endswith("}"):
+            raise HTTPException(
+                status_code=500, 
+                detail="Gemini returned incomplete response. Please try again."
+            )
 
-        return json.loads(clean_json)
+        # Safe JSON parse
+        try:
+            return json.loads(clean_json)
+        except json.JSONDecodeError as parse_err:
+            print(f"JSON Parse Error: {str(parse_err)}")
+            raise HTTPException(
+                status_code=500, 
+                detail=f"Failed to parse AI response: {str(parse_err)}"
+            )
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"AI Generation Error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
